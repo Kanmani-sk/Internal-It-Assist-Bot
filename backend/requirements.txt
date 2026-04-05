@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+pdfminer.six
+sentence-transformers
+faiss-cpu
+numpy
+langchain-text-splitters
+httpx
+cachetools
+sqlalchemy
+python-jose[cryptography]
+passlib[bcrypt]
+pydantic-settings

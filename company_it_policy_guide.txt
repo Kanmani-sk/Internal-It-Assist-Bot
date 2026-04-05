@@ -1,0 +1,236 @@
+KANZ INTERNAL IT POLICY & PROCEDURE GUIDE
+==========================================
+Version: 2026.1 | Classification: Internal Use Only
+
+==========================================================
+SECTION 1: VPN ACCESS & REMOTE CONNECTIVITY
+==========================================================
+
+1.1 Overview
+All KANZ employees who work remotely must connect to the corporate network via the approved
+VPN client. Unauthorized VPN tools are strictly prohibited.
+
+1.2 Approved VPN Client
+- Tool: Cisco AnyConnect Secure Mobility Client (version 4.10+)
+- Download: Available on the IT Self-Service Portal at https://itportal.kanz.internal
+- Platforms: Windows 10/11, macOS 12+, Ubuntu 20.04+
+
+1.3 How to Connect to VPN
+Step 1: Open Cisco AnyConnect from your Start Menu or Applications folder.
+Step 2: In the "Connect to" field, enter: vpn.kanz.com
+Step 3: Click Connect.
+Step 4: Enter your KANZ Active Directory username (e.g., jdoe@kanz.com).
+Step 5: Enter your Active Directory password.
+Step 6: If MFA is enabled, approve the Okta push notification on your mobile device.
+Step 7: Once connected, you will see "Connected to KANZ Corporate VPN" in the client.
+
+1.4 How to Reset VPN Password
+Your VPN uses your Active Directory (AD) password. To reset it:
+Step 1: Visit the Self-Service Password Reset portal: https://sspr.kanz.internal
+Step 2: Enter your corporate email address (e.g., jdoe@kanz.com).
+Step 3: Choose a verification method: mobile SMS, email OTP, or security questions.
+Step 4: Enter the verification code you receive.
+Step 5: Set a new password. Password requirements:
+   - Minimum 12 characters
+   - At least 1 uppercase letter, 1 lowercase letter, 1 number, 1 special character
+   - Cannot reuse the last 10 passwords
+Step 6: Click Save. Your new password is effective immediately.
+Step 7: Reconnect to VPN using the new password.
+
+If you cannot access the SSPR portal, call the IT Helpdesk: ext. 5555 (internal) or +1-800-KANZ-ITS (external).
+
+1.5 VPN Troubleshooting
+- Problem: VPN connects but cannot reach internal resources.
+  Solution: Ensure Cisco AnyConnect is using the "Tunnel All Traffic" profile. Contact IT if profile is missing.
+- Problem: "Authentication failed" error.
+  Solution: Verify your AD password has not expired. Use the SSPR portal to reset if needed.
+- Problem: VPN drops frequently.
+  Solution: Check your internet connection. Try switching from Wi-Fi to Ethernet. Update Cisco AnyConnect to the latest version.
+
+==========================================================
+SECTION 2: PASSWORD MANAGEMENT & ACCOUNT SECURITY
+==========================================================
+
+2.1 Password Policy
+All KANZ accounts (Active Directory, Okta, email) must comply with:
+- Minimum length: 12 characters
+- Complexity: Upper + lowercase + number + special character
+- Expiry: Every 90 days
+- History: Cannot reuse last 10 passwords
+- Lockout: Account locks after 5 failed attempts for 30 minutes
+
+2.2 How to Reset Active Directory (AD) Password
+Method A – Self-Service Portal (Preferred):
+Step 1: Go to https://sspr.kanz.internal from any device.
+Step 2: Click "I forgot my password."
+Step 3: Enter your username or email.
+Step 4: Verify identity via OTP (SMS or email).
+Step 5: Enter and confirm your new password.
+Step 6: Click Reset Password.
+
+Method B – IT Helpdesk:
+- Call ext. 5555 or email helpdesk@kanz.com
+- Provide your employee ID for verification.
+- The helpdesk will issue a temporary password valid for 24 hours.
+- You must change it at first login.
+
+2.3 How to Reset Okta Password
+Step 1: Visit https://kanz.okta.com
+Step 2: Click "Forgot password?" below the sign-in button.
+Step 3: Enter your company email address.
+Step 4: Check your email for a reset link (valid for 60 minutes).
+Step 5: Click the link, enter and confirm your new password.
+Step 6: Set up or re-verify your MFA factors.
+
+2.4 Multi-Factor Authentication (MFA)
+MFA is mandatory for all KANZ employees accessing:
+- Okta SSO portal
+- Corporate VPN
+- Microsoft 365 (email, Teams, SharePoint)
+- AWS/Azure management consoles
+
+Approved MFA Methods:
+- Okta Verify app (preferred) – Push notification or TOTP
+- Microsoft Authenticator – TOTP
+- Hardware token (YubiKey) – For high-privilege accounts
+- SMS OTP – Backup method only, must register a backup
+
+To enroll in MFA:
+Step 1: Log in to https://kanz.okta.com
+Step 2: Go to Settings > Multifactor Authentication.
+Step 3: Click Set up next to your preferred factor.
+Step 4: Follow the on-screen instructions.
+
+==========================================================
+SECTION 3: LAPTOP & HARDWARE SETUP
+==========================================================
+
+3.1 New Employee Device Setup
+All company-issued laptops are pre-configured with:
+- Windows 11 Enterprise (or macOS Ventura for Mac users)
+- Microsoft Endpoint Configuration Manager (MECM) for policy management
+- Cisco AnyConnect VPN client
+- Microsoft 365 (Outlook, Teams, Word, Excel, PowerPoint)
+- CrowdStrike Falcon antivirus
+- Bitlocker encryption (enabled by default)
+
+3.2 How to Set Up a New KANZ Laptop (Windows)
+Step 1: Power on the laptop and connect to any internet network.
+Step 2: Sign in with your KANZ Azure AD credentials when prompted.
+Step 3: Wait for company policies and software to install automatically (15–30 min).
+Step 4: Restart the laptop when prompted.
+Step 5: Connect to the KANZ VPN for full internal access.
+Step 6: Open "Company Portal" from the Start Menu to install any additional approved software.
+
+3.3 Printer Setup
+Step 1: Connect to the KANZ network (either on-site or via VPN).
+Step 2: Open Settings > Devices > Printers & Scanners.
+Step 3: Click "Add a printer or scanner."
+Step 4: Select the printer matching your office floor (e.g., "KANZ-FLOOR3-HP-LaserJet").
+Step 5: Windows will automatically install the drivers.
+Step 6: Print a test page to confirm.
+
+If the printer does not appear in the list:
+- Ensure you are connected to the office Wi-Fi or VPN.
+- Contact IT at helpdesk@kanz.com with your floor number.
+
+==========================================================
+SECTION 4: SOFTWARE & APPLICATION ACCESS
+==========================================================
+
+4.1 Approved Software List
+All software installed on KANZ devices must be from the approved list:
+- Productivity: Microsoft 365 suite, Zoom, Slack
+- Development: VS Code, IntelliJ IDEA, Docker Desktop, Git
+- Security: CrowdStrike Falcon, 1Password, Cisco AnyConnect
+- Design: Adobe Creative Cloud (licensed seats only)
+- Database: DBeaver, MySQL Workbench, pgAdmin
+
+4.2 Requesting New Software
+Step 1: Submit a Software Request via the IT Self-Service Portal: https://itportal.kanz.internal
+Step 2: Select "Software Request" from the catalog.
+Step 3: Fill in the software name, version, business justification, and manager approval.
+Step 4: IT will review within 3 business days.
+Step 5: Approved software will be pushed to your device via Company Portal.
+
+4.3 Microsoft 365 Access Issues
+If you cannot access Outlook, Teams, or SharePoint:
+Step 1: Ensure your Okta SSO session is active at https://kanz.okta.com
+Step 2: Sign out of Microsoft 365 and sign back in with your KANZ email.
+Step 3: If MFA prompt fails, re-enroll your MFA factor from Okta Settings.
+Step 4: Clear browser cache and cookies, then retry.
+Step 5: If issue persists, contact helpdesk@kanz.com with a screenshot.
+
+==========================================================
+SECTION 5: NETWORK & WIFI CONNECTIVITY
+==========================================================
+
+5.1 Office Wi-Fi Networks
+- KANZ-CORP: Primary corporate network. Use your AD credentials to connect.
+- KANZ-GUEST: For visitors only. No corporate resource access.
+- KANZ-IOT: For IoT devices and meeting room equipment only.
+
+5.2 Connecting to KANZ-CORP Wi-Fi
+Step 1: From your device, select the "KANZ-CORP" Wi-Fi network.
+Step 2: When prompted for credentials, enter your KANZ email and AD password.
+Step 3: Accept the certificate when prompted (one-time only per device).
+Step 4: You are now connected.
+
+5.3 Network Troubleshooting
+- Cannot connect to KANZ-CORP: Verify your AD password is not expired. Flush DNS: run ipconfig /flushdns in an Admin command prompt.
+- Cannot reach internal websites: Ensure you are on KANZ-CORP or connected via VPN.
+- Slow network: Avoid streaming personal media on the corporate network. Contact IT for bandwidth issues.
+
+==========================================================
+SECTION 6: INCIDENT REPORTING & IT SUPPORT
+==========================================================
+
+6.1 How to Report an IT Incident
+Step 1: Go to the IT Self-Service Portal: https://itportal.kanz.internal
+Step 2: Click "Report an Incident."
+Step 3: Select the incident category (Hardware, Software, Network, Security, Access).
+Step 4: Describe the issue, attach screenshots if applicable.
+Step 5: Submit. You will receive a ticket number via email.
+Step 6: SLA: P1 (Critical) = 1 hour, P2 (High) = 4 hours, P3 (Medium) = 1 business day, P4 (Low) = 3 business days.
+
+6.2 IT Helpdesk Contact Information
+- Portal: https://itportal.kanz.internal
+- Email: helpdesk@kanz.com
+- Internal Phone: ext. 5555
+- External Phone: +1-800-KANZ-ITS (8am–8pm Mon–Fri, EST)
+- Emergency (after hours): +1-800-KANZ-911 (Critical/P1 only)
+- MS Teams: Search "IT Helpdesk" channel
+
+6.3 Escalation Path
+Level 1: IT Helpdesk (first contact)
+Level 2: Senior Support Analysts
+Level 3: IT Engineering / Security Team
+Level 4: CTO Office (for critical business-impacting incidents)
+
+==========================================================
+SECTION 7: DATA SECURITY & COMPLIANCE
+==========================================================
+
+7.1 Data Classification
+- Public: Press releases, marketing materials. No restrictions.
+- Internal: Day-to-day business data. Share within KANZ only.
+- Confidential: Customer data, financials. Encrypt before sharing.
+- Restricted: IP, passwords, PII. Never share externally. Requires DLP approval.
+
+7.2 Acceptable Use Policy
+Employees must NOT:
+- Install unapproved software on KANZ devices.
+- Connect personal USB devices to KANZ laptops.
+- Share credentials with colleagues (even managers).
+- Access personal email or social media using company credentials.
+- Store company data on personal cloud storage (Google Drive, personal OneDrive).
+
+7.3 Encryption Requirements
+- All KANZ laptops must have BitLocker (Windows) or FileVault (Mac) enabled.
+- All email attachments classified as Confidential or Restricted must use Microsoft Purview encryption.
+- External file transfers must use the approved SFTP server: sftp.kanz.internal
+
+==========================================================
+END OF KANZ IT POLICY GUIDE v2026.1
+==========================================================
+For questions, contact: helpdesk@kanz.com | ext. 5555

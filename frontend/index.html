@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KANZ IT Assist | Internal Support</title>
+    <meta name="description" content="KANZ Internal IT Assist Bot – intelligent document-powered support for your team.">
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary:      #4f6ef7;
+            --primary-glow: rgba(79,110,247,0.35);
+            --accent:       #f5c542;
+            --accent-glow:  rgba(245,197,66,0.3);
+            --bg-base:      #080c18;
+            --bg-mid:       #0e1527;
+            --bg-card:      rgba(14,21,39,0.75);
+            --border:       rgba(79,110,247,0.18);
+            --text:         #e4eaf8;
+            --text-muted:   #6b7db3;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body, #root { height: 100%; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-base);
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        /* ── Animated background mesh ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 60% 50% at 10% 10%, rgba(79,110,247,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 40% at 90% 90%, rgba(245,197,66,0.10) 0%, transparent 65%),
+                radial-gradient(ellipse 40% 30% at 50% 50%, rgba(79,110,247,0.06) 0%, transparent 60%);
+        }
+
+        /* ── Glass panels ── */
+        .glass {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+        }
+        .glass-input {
+            background: rgba(79,110,247,0.06);
+            border: 1px solid rgba(79,110,247,0.25);
+            color: var(--text);
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79,110,247,0.2);
+        }
+
+        /* ── Gradient text ── */
+        .grad-text {
+            background: linear-gradient(90deg, #7da3ff, #f5c542);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Primary button ── */
+        .btn-primary {
+            background: linear-gradient(135deg, #4f6ef7 0%, #7da3ff 100%);
+            color: #fff;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(79,110,247,0.35);
+        }
+        .btn-primary:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); box-shadow: 0 6px 28px rgba(79,110,247,0.5); }
+        .btn-primary:active:not(:disabled) { transform: scale(0.98); }
+        .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        /* ── Feedback buttons ── */
+        .btn-feedback {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background 0.18s, border-color 0.18s, transform 0.12s;
+            background: transparent;
+        }
+        .btn-feedback.up {
+            color: #4ade80;
+            border-color: rgba(74,222,128,0.25);
+        }
+        .btn-feedback.up:hover:not(:disabled) {
+            background: rgba(74,222,128,0.12);
+            border-color: rgba(74,222,128,0.5);
+            transform: scale(1.05);
+        }
+        .btn-feedback.up.active {
+            background: rgba(74,222,128,0.18);
+            border-color: rgba(74,222,128,0.5);
+        }
+        .btn-feedback.down {
+            color: #f87171;
+            border-color: rgba(248,113,113,0.25);
+        }
+        .btn-feedback.down:hover:not(:disabled) {
+            background: rgba(248,113,113,0.12);
+            border-color: rgba(248,113,113,0.5);
+            transform: scale(1.05);
+        }
+        .btn-feedback.down.active {
+            background: rgba(248,113,113,0.18);
+            border-color: rgba(248,113,113,0.5);
+        }
+        .btn-feedback:disabled { opacity: 0.45; cursor: default; }
+
+        /* ── Messages ── */
+        .msg-bot {
+            background: linear-gradient(135deg, rgba(14,21,39,0.9), rgba(22,30,56,0.8));
+            border: 1px solid rgba(79,110,247,0.15);
+        }
+        .msg-user {
+            background: linear-gradient(135deg, rgba(79,110,247,0.18), rgba(125,163,255,0.08));
+            border: 1px solid rgba(79,110,247,0.3);
+        }
+
+        /* ── Markdown ── */
+        .md p { margin-bottom: 0.9rem; line-height: 1.75; }
+        .md p:last-child { margin-bottom: 0; }
+        .md ul, .md ol { margin-left: 1.4rem; margin-bottom: 0.9rem; }
+        .md li { margin-bottom: 0.4rem; }
+        .md strong { color: #fff; }
+        .md h2, .md h3 { color: #c8d8ff; margin-bottom: 0.6rem; margin-top: 0.4rem; }
+        .md code { background: rgba(79,110,247,0.15); padding: 0.15em 0.45em; border-radius: 5px; font-family: monospace; font-size: 0.88em; color: #7da3ff; }
+        .md pre { background: rgba(5,8,18,0.7); border: 1px solid rgba(79,110,247,0.12); padding: 1rem; border-radius: 10px; overflow-x: auto; margin-bottom: 0.9rem; }
+        .md pre code { background: transparent; color: #c8d8ff; }
+        .md a { color: var(--accent); text-decoration: none; }
+        .md hr { border-color: rgba(79,110,247,0.2); margin: 0.8rem 0; }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(79,110,247,0.25); border-radius: 8px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(79,110,247,0.45); }
+
+        /* ── Animations ── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.4s cubic-bezier(0.22,1,0.36,1) forwards; }
+
+        @keyframes breathe {
+            0%,100% { box-shadow: 0 0 18px rgba(79,110,247,0.3); }
+            50%      { box-shadow: 0 0 32px rgba(79,110,247,0.6); }
+        }
+        .breathe { animation: breathe 3s ease-in-out infinite; }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spin { animation: spin 0.9s linear infinite; }
+
+        /* ── Dot loader ── */
+        .dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: dotBounce 1.3s infinite ease-in-out both;
+        }
+        .dot:nth-child(1) { animation-delay: -0.3s; }
+        .dot:nth-child(2) { animation-delay: -0.15s; }
+        @keyframes dotBounce {
+            0%,80%,100% { transform: scale(0); opacity: 0.3; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        /* ── Upload drop zone ── */
+        .drop-zone {
+            border: 2px dashed rgba(79,110,247,0.35);
+            border-radius: 14px;
+            transition: border-color 0.25s, background 0.25s;
+            cursor: pointer;
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--primary);
+            background: rgba(79,110,247,0.08);
+        }
+
+        /* ── Progress bar ── */
+        @keyframes progress {
+            from { width: 0%; }
+            to   { width: 100%; }
+        }
+        .progress-bar { animation: progress 2.5s ease forwards; }
+
+        /* ── Status badge ── */
+        .badge-success { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+        .badge-error   { background: rgba(239,68,68,0.15);  color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+        .badge-info    { background: rgba(79,110,247,0.15); color: #7da3ff; border: 1px solid rgba(79,110,247,0.25); }
+
+        /* ── Sidebar tabs ── */
+        .tab-active   { background: rgba(79,110,247,0.15); color: #7da3ff; border-bottom: 2px solid var(--primary); }
+        .tab-inactive { color: var(--text-muted); border-bottom: 2px solid transparent; }
+    </style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+const API_BASE = "http://127.0.0.1:8000/api";
+
+/* ── Icon helper ───────────────────────────────────────────────── */
+const Icon = ({ name, size = 18, style = {}, className = '' }) => {
+    const ref = useRef(null);
+    useEffect(() => {
+        if (ref.current && window.lucide) lucide.createIcons({ nodes: [ref.current] });
+    }, [name]);
+    return <span style={{display: 'inline-flex', alignItems: 'center', justifyContent: 'center'}}><i ref={ref} data-lucide={name} style={{ width: size, height: size, ...style }} className={className}></i></span>;
+};
+
+/* ── LOGIN ─────────────────────────────────────────────────────── */
+const Login = ({ onLogin }) => {
+    const [creds, setCreds] = useState({ username: 'admin', password: 'IT-Assist-2026' });
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState('');
+
+    const handleLogin = async (e) => {
+        e.preventDefault();
+        setLoading(true); setError('');
+        try {
+            const params = new URLSearchParams();
+            params.append('username', creds.username);
+            params.append('password', creds.password);
+            const res = await axios.post(`${API_BASE}/auth/login`, params);
+            localStorage.setItem('it_bot_token', res.data.access_token);
+            localStorage.setItem('it_bot_user', creds.username);
+            onLogin(creds.username);
+        } catch {
+            setError('Invalid credentials. Please try again.');
+        } finally { setLoading(false); }
+    };
+
+    return (
+        <div style={{ display:'flex', alignItems:'center', justifyContent:'center', height:'100vh', position:'relative', overflow:'hidden' }}>
+            <div style={{ position:'absolute', top:'-15%', left:'-10%', width:'45%', height:'45%', borderRadius:'50%', background:'rgba(79,110,247,0.2)', filter:'blur(100px)', pointerEvents:'none' }}/>
+            <div style={{ position:'absolute', bottom:'-15%', right:'-10%', width:'45%', height:'45%', borderRadius:'50%', background:'rgba(245,197,66,0.12)', filter:'blur(100px)', pointerEvents:'none' }}/>
+
+            <div className="glass fade-up" style={{ width:'100%', maxWidth:'400px', borderRadius:'24px', padding:'3rem 2.5rem', position:'relative', zIndex:1 }}>
+                <div style={{ display:'flex', flexDirection:'column', alignItems:'center', marginBottom:'2.5rem' }}>
+                    <div className="breathe" style={{ width:64, height:64, borderRadius:18, background:'linear-gradient(135deg,#4f6ef7,#f5c542)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'1.25rem' }}>
+                        <Icon name="shield-check" size={30} style={{ color:'#fff' }}/>
+                    </div>
+                    <h1 style={{ fontSize:'1.6rem', fontWeight:700, letterSpacing:'-0.5px' }} className="grad-text">KANZ IT Assist</h1>
+                    <p style={{ color:'var(--text-muted)', fontSize:'0.85rem', marginTop:'0.35rem', textAlign:'center' }}>Internal Support Portal</p>
+                </div>
+
+                <form onSubmit={handleLogin}>
+                    <div style={{ marginBottom:'1.1rem' }}>
+                        <label style={{ display:'block', fontSize:'0.8rem', fontWeight:500, color:'var(--text-muted)', marginBottom:'0.5rem', textTransform:'uppercase', letterSpacing:'0.05em' }}>Username</label>
+                        <input id="login-username" type="text" required value={creds.username}
+                            onChange={e => setCreds({...creds, username: e.target.value})}
+                            className="glass-input"
+                            style={{ width:'100%', padding:'0.85rem 1rem', borderRadius:'12px', fontSize:'0.95rem' }}
+                            placeholder="admin" />
+                    </div>
+                    <div style={{ marginBottom:'0.5rem' }}>
+                        <label style={{ display:'block', fontSize:'0.8rem', fontWeight:500, color:'var(--text-muted)', marginBottom:'0.5rem', textTransform:'uppercase', letterSpacing:'0.05em' }}>Password</label>
+                        <input id="login-password" type="password" required value={creds.password}
+                            onChange={e => setCreds({...creds, password: e.target.value})}
+                            className="glass-input"
+                            style={{ width:'100%', padding:'0.85rem 1rem', borderRadius:'12px', fontSize:'0.95rem' }}
+                            placeholder="••••••••" />
+                    </div>
+
+                    {error && (
+                        <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', color:'#f87171', fontSize:'0.82rem', marginTop:'0.75rem', padding:'0.65rem 1rem', background:'rgba(239,68,68,0.09)', borderRadius:'10px', border:'1px solid rgba(239,68,68,0.2)' }}>
+                            <Icon name="alert-circle" size={14}/> {error}
+                        </div>
+                    )}
+
+                    <button id="login-submit" type="submit" disabled={loading} className="btn-primary"
+                        style={{ width:'100%', padding:'0.9rem', marginTop:'1.75rem', display:'flex', alignItems:'center', justifyContent:'center', gap:'0.5rem', fontSize:'0.95rem' }}>
+                        {loading ? (
+                            <><span className="spin" style={{ display:'inline-block', border:'2px solid rgba(255,255,255,0.3)', borderTop:'2px solid #fff', borderRadius:'50%', width:18, height:18 }}/> Authenticating…</>
+                        ) : (
+                            <><Icon name="log-in" size={16}/> Sign In</>
+                        )}
+                    </button>
+                </form>
+            </div>
+        </div>
+    );
+};
+
+/* ── FILE UPLOAD PANEL ─────────────────────────────────────────── */
+const UploadPanel = ({ api }) => {
+    const [file, setFile] = useState(null);
+    const [dragging, setDragging] = useState(false);
+    const [uploading, setUploading] = useState(false);
+    const [result, setResult] = useState(null);
+    const inputRef = useRef(null);
+
+    const pickFile = (f) => {
+        if (!f) return;
+        const ext = f.name.split('.').pop().toLowerCase();
+        if (!['pdf','txt'].includes(ext)) {
+            setResult({ ok: false, message: 'Only PDF and TXT files are supported.' });
+            return;
+        }
+        setFile(f); setResult(null);
+    };
+
+    const handleDrop = (e) => {
+        e.preventDefault(); setDragging(false);
+        pickFile(e.dataTransfer.files[0]);
+    };
+
+    const handleUpload = async () => {
+        if (!file || uploading) return;
+        setUploading(true); setResult(null);
+        try {
+            const form = new FormData();
+            form.append('file', file);
+            const res = await api.post('/upload-doc', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+            setResult({ ok: true, message: `✓ Indexed successfully — cache refreshed`, chunks: res.data.chunks_created });
+            setFile(null);
+        } catch (err) {
+            const detail = err?.response?.data?.detail || 'Upload failed. Please try again.';
+            setResult({ ok: false, message: detail });
+        } finally { setUploading(false); }
+    };
+
+    return (
+        <div style={{ padding:'0 1rem 1rem' }}>
+            <p style={{ fontSize:'0.7rem', fontWeight:600, color:'var(--text-muted)', textTransform:'uppercase', letterSpacing:'0.08em', marginBottom:'0.8rem' }}>Upload Document</p>
+
+            <div
+                id="upload-dropzone"
+                className={`drop-zone${dragging ? ' drag-over' : ''}`}
+                style={{ padding:'1.4rem 1rem', textAlign:'center' }}
+                onClick={() => inputRef.current?.click()}
+                onDragOver={e => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={handleDrop}
+            >
+                <input ref={inputRef} type="file" accept=".pdf,.txt" style={{ display:'none' }} id="upload-file-input"
+                    onChange={e => pickFile(e.target.files[0])} />
+
+                {file ? (
+                    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'0.5rem' }}>
+                        <Icon name={file.name.endsWith('.pdf') ? 'file-text' : 'file'} size={28} style={{ color:'var(--primary)' }}/>
+                        <p style={{ fontSize:'0.8rem', color:'var(--text)', fontWeight:500, wordBreak:'break-all', maxWidth:'100%' }}>{file.name}</p>
+                        <p style={{ fontSize:'0.72rem', color:'var(--text-muted)' }}>{(file.size/1024).toFixed(1)} KB</p>
+                    </div>
+                ) : (
+                    <div style={{ display:'flex', flexDirection:'column', alignItems:'center', gap:'0.5rem' }}>
+                        <Icon name="upload-cloud" size={30} style={{ color:'rgba(79,110,247,0.5)' }}/>
+                        <p style={{ fontSize:'0.8rem', color:'var(--text-muted)' }}>Drag &amp; drop or <span style={{ color:'var(--primary)' }}>browse</span></p>
+                        <p style={{ fontSize:'0.7rem', color:'rgba(107,125,179,0.6)' }}>PDF, TXT supported</p>
+                    </div>
+                )}
+            </div>
+
+            {uploading && (
+                <div style={{ marginTop:'0.7rem', height:4, background:'rgba(79,110,247,0.15)', borderRadius:4, overflow:'hidden' }}>
+                    <div className="progress-bar" style={{ height:'100%', background:'linear-gradient(90deg, #4f6ef7, #f5c542)', borderRadius:4 }}/>
+                </div>
+            )}
+
+            {file && !uploading && (
+                <button id="upload-submit-btn" onClick={handleUpload} className="btn-primary"
+                    style={{ width:'100%', marginTop:'0.75rem', padding:'0.65rem', fontSize:'0.82rem', display:'flex', alignItems:'center', justifyContent:'center', gap:'0.5rem' }}>
+                    <Icon name="upload" size={14}/> Upload &amp; Index
+                </button>
+            )}
+
+            {uploading && (
+                <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', marginTop:'0.75rem', fontSize:'0.8rem', color:'var(--text-muted)', justifyContent:'center' }}>
+                    <span className="spin" style={{ display:'inline-block', border:'2px solid rgba(79,110,247,0.3)', borderTop:'2px solid var(--primary)', borderRadius:'50%', width:14, height:14 }}/> Indexing document…
+                </div>
+            )}
+
+            {result && (
+                <div className={result.ok ? 'badge-success' : 'badge-error'}
+                    style={{ marginTop:'0.75rem', padding:'0.6rem 0.85rem', borderRadius:10, fontSize:'0.78rem', lineHeight:1.5 }}>
+                    {result.message}
+                    {result.ok && result.chunks && (
+                        <span style={{ display:'block', marginTop:'0.25rem', opacity:0.8 }}>{result.chunks} chunks indexed into knowledge base</span>
+                    )}
+                </div>
+            )}
+        </div>
+    );
+};
+
+/* ── FEEDBACK BUTTONS ──────────────────────────────────────────── */
+const FeedbackButtons = ({ messageId, api }) => {
+    const [voted, setVoted]     = useState(null);   // 'up' | 'down' | null
+    const [sending, setSending] = useState(false);
+    const [done, setDone]       = useState(false);
+
+    const handleVote = async (rating) => {
+        if (voted || sending || !messageId) return;
+        setSending(true);
+        try {
+            await api.post('/feedback', { chat_id: messageId, rating });
+            setVoted(rating);
+            setDone(true);
+        } catch {
+            /* silent — feedback failure shouldn't surface */
+        } finally { setSending(false); }
+    };
+
+    if (done) {
+        return (
+            <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', fontSize:'0.72rem', color: voted === 'up' ? '#4ade80' : '#f87171' }}>
+                <Icon name={voted === 'up' ? 'thumbs-up' : 'thumbs-down'} size={12}/>
+                {voted === 'up' ? 'Marked helpful' : 'Feedback sent'}
+            </div>
+        );
+    }
+
+    return (
+        <div style={{ display:'flex', alignItems:'center', gap:'6px' }}>
+            <span style={{ fontSize:'0.7rem', color:'var(--text-muted)', marginRight:2 }}>Was this helpful?</span>
+            <button
+                id={`feedback-up-${messageId}`}
+                className={`btn-feedback up${voted === 'up' ? ' active' : ''}`}
+                disabled={!!voted || sending || !messageId}
+                onClick={() => handleVote('up')}
+                title="Helpful"
+            >
+                <Icon name="thumbs-up" size={12}/> Yes
+            </button>
+            <button
+                id={`feedback-down-${messageId}`}
+                className={`btn-feedback down${voted === 'down' ? ' active' : ''}`}
+                disabled={!!voted || sending || !messageId}
+                onClick={() => handleVote('down')}
+                title="Not helpful"
+            >
+                <Icon name="thumbs-down" size={12}/> No
+            </button>
+        </div>
+    );
+};
+
+/* ── MAIN CHAT APP ─────────────────────────────────────────────── */
+const ChatApp = ({ username, onLogout }) => {
+    const [messages, setMessages] = useState([]);
+    const [history, setHistory]   = useState([]);
+    const [input, setInput]       = useState('');
+    const [loading, setLoading]   = useState(false);
+    const [sideTab, setSideTab]   = useState('chat');
+    const [sideOpen, setSideOpen] = useState(window.innerWidth > 768);
+
+    const scrollRef = useRef(null);
+    const inputRef  = useRef(null);
+
+    const token = useMemo(() => localStorage.getItem('it_bot_token'), []);
+    const api   = useMemo(() => axios.create({
+        baseURL: API_BASE,
+        headers: { Authorization: `Bearer ${token}` },
+        timeout: 120000   // 2 min — LLM can be slow
+    }), [token]);
+
+    /* -- fetch history -- */
+    const fetchHistory = useCallback(async () => {
+        try {
+            const res = await api.get('/history');
+            setHistory(res.data.history || []);
+        } catch { /* silent */ }
+    }, [api]);
+
+    useEffect(() => {
+        fetchHistory();
+        const t = setInterval(fetchHistory, 60000);
+        return () => clearInterval(t);
+    }, [fetchHistory]);
+
+    /* -- auto scroll -- */
+    useEffect(() => {
+        if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }, [messages, loading]);
+
+    /* -- send message -- */
+    const handleSend = async (e) => {
+        e.preventDefault();
+        if (!input.trim() || loading) return;
+        const q = input.trim();
+        setInput('');
+        setMessages(prev => [...prev, { id: null, text: q, sender: 'user' }]);
+        setLoading(true);
+        try {
+            const res = await api.post('/chat', { query: q, top_k: 5 });
+            setMessages(prev => [...prev, {
+                id: res.data.id || null,
+                text: res.data.answer,
+                sender: 'bot',
+                confidence: res.data.confidence_score,
+                responseTimeMs: res.data.response_time_ms
+            }]);
+            fetchHistory();
+        } catch (err) {
+            const detail = err?.response?.data?.detail || 'Connection error – please try again.';
+            setMessages(prev => [...prev, { id: null, text: detail, sender: 'bot', isError: true }]);
+        } finally {
+            setLoading(false);
+            // Focus input after response, always
+            setTimeout(() => inputRef.current?.focus(), 50);
+        }
+    };
+
+    /* -- quick prompts -- */
+    const quickPrompts = [
+        { icon: 'network',  label: 'VPN Access',     text: 'How do I connect to the corporate VPN?' },
+        { icon: 'key',      label: 'Password Reset',  text: 'How to reset VPN password?' },
+        { icon: 'wifi-off', label: 'Network Issue',   text: 'I cannot connect to the office Wi-Fi.' },
+        { icon: 'printer',  label: 'Printer Setup',   text: 'How do I install the office printer?' },
+    ];
+
+    const sidebarStyle = {
+        background: 'rgba(8,12,24,0.85)',
+        borderRight: '1px solid var(--border)',
+        height: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+    };
+
+    return (
+        <div style={{ display:'flex', height:'100vh', position:'relative', overflow:'hidden' }}>
+            {/* Background orbs */}
+            <div style={{ position:'absolute', top:'-20%', right:'-10%', width:'55%', height:'55%', borderRadius:'50%', background:'rgba(79,110,247,0.1)', filter:'blur(130px)', pointerEvents:'none', zIndex:0 }}/>
+            <div style={{ position:'absolute', bottom:'-15%', left:'-5%', width:'40%', height:'40%', borderRadius:'50%', background:'rgba(245,197,66,0.07)', filter:'blur(120px)', pointerEvents:'none', zIndex:0 }}/>
+
+            {/* ── SIDEBAR ── */}
+            <aside style={{
+                ...sidebarStyle,
+                width: sideOpen ? 280 : 0,
+                minWidth: sideOpen ? 280 : 0,
+                overflow: 'hidden',
+                transition: 'width 0.3s ease, min-width 0.3s ease',
+                position: window.innerWidth <= 768 ? 'absolute' : 'relative',
+                zIndex: 20,
+                flexShrink: 0,
+            }}>
+                <div style={{ width:280, height:'100%', display:'flex', flexDirection:'column' }}>
+                    {/* Brand */}
+                    <div style={{ padding:'1.25rem 1.25rem 0.75rem', borderBottom:'1px solid var(--border)', display:'flex', alignItems:'center', gap:'0.75rem' }}>
+                        <div style={{ width:36, height:36, borderRadius:10, background:'linear-gradient(135deg,#4f6ef7,#f5c542)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                            <Icon name="shield-check" size={18} style={{ color:'#fff' }}/>
+                        </div>
+                        <div>
+                            <div style={{ fontWeight:700, fontSize:'0.95rem', letterSpacing:'-0.3px' }} className="grad-text">KANZ IT Assist</div>
+                            <div style={{ fontSize:'0.68rem', color:'var(--text-muted)' }}>Internal Support</div>
+                        </div>
+                    </div>
+
+                    {/* New Chat button */}
+                    <div style={{ padding:'0.75rem 1rem' }}>
+                        <button id="new-chat-btn" onClick={() => setMessages([])}
+                            style={{ width:'100%', display:'flex', alignItems:'center', gap:'0.6rem', padding:'0.65rem 1rem', borderRadius:12, background:'rgba(79,110,247,0.1)', border:'1px solid rgba(79,110,247,0.2)', color:'#7da3ff', fontSize:'0.83rem', fontWeight:600, cursor:'pointer', transition:'background 0.2s' }}
+                            onMouseEnter={e => e.currentTarget.style.background='rgba(79,110,247,0.18)'}
+                            onMouseLeave={e => e.currentTarget.style.background='rgba(79,110,247,0.1)'}>
+                            <Icon name="plus" size={15}/> New Conversation
+                        </button>
+                    </div>
+
+                    {/* Tabs */}
+                    <div style={{ display:'flex', padding:'0 1rem', gap:'0.25rem', borderBottom:'1px solid var(--border)', marginBottom:'0.5rem' }}>
+                        {[['chat','message-square','History'], ['upload','upload-cloud','Upload']].map(([key, icon, label]) => (
+                            <button key={key} id={`sidebar-tab-${key}`} onClick={() => setSideTab(key)}
+                                style={{ flex:1, display:'flex', alignItems:'center', justifyContent:'center', gap:'0.4rem', padding:'0.65rem 0', fontSize:'0.78rem', fontWeight:600, cursor:'pointer', background:'transparent', border:'none', transition:'all 0.2s' }}
+                                className={sideTab === key ? 'tab-active' : 'tab-inactive'}>
+                                <Icon name={icon} size={13}/> {label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Tab content */}
+                    <div style={{ flex:1, overflowY:'auto', overflowX:'hidden' }}>
+                        {sideTab === 'chat' ? (
+                            <div style={{ padding:'0 0.5rem' }}>
+                                {history.length === 0 ? (
+                                    <div style={{ padding:'2rem 1rem', textAlign:'center', color:'var(--text-muted)', fontSize:'0.78rem' }}>
+                                        <Icon name="clock" size={22} style={{ color:'rgba(79,110,247,0.3)', display:'block', margin:'0 auto 0.5rem' }}/>
+                                        No conversations yet
+                                    </div>
+                                ) : (
+                                    history.map(h => (
+                                        <button key={h.id} id={`history-item-${h.id}`}
+                                            onClick={() => setMessages([
+                                                { id: null, text: h.query, sender: 'user' },
+                                                { id: h.id, text: h.answer, sender: 'bot', confidence: h.confidence_score }
+                                            ])}
+                                            style={{ width:'100%', textAlign:'left', padding:'0.7rem 0.85rem', borderRadius:10, background:'transparent', border:'1px solid transparent', color:'var(--text-muted)', fontSize:'0.8rem', cursor:'pointer', transition:'all 0.2s', display:'block', marginBottom:'2px' }}
+                                            onMouseEnter={e => { e.currentTarget.style.background='rgba(79,110,247,0.07)'; e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.color='var(--text)'; }}
+                                            onMouseLeave={e => { e.currentTarget.style.background='transparent'; e.currentTarget.style.borderColor='transparent'; e.currentTarget.style.color='var(--text-muted)'; }}>
+                                            <div style={{ overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{h.query}</div>
+                                        </button>
+                                    ))
+                                )}
+                            </div>
+                        ) : (
+                            <UploadPanel api={api}/>
+                        )}
+                    </div>
+
+                    {/* User footer */}
+                    <div style={{ padding:'0.75rem 1rem', borderTop:'1px solid var(--border)' }}>
+                        <button id="logout-btn" onClick={onLogout}
+                            style={{ width:'100%', display:'flex', alignItems:'center', gap:'0.75rem', padding:'0.65rem 0.85rem', borderRadius:12, background:'transparent', border:'none', cursor:'pointer', transition:'background 0.2s' }}
+                            onMouseEnter={e => e.currentTarget.style.background='rgba(239,68,68,0.07)'}
+                            onMouseLeave={e => e.currentTarget.style.background='transparent'}>
+                            <div style={{ width:32, height:32, borderRadius:10, background:'linear-gradient(135deg,#4f6ef7,#7da3ff)', display:'flex', alignItems:'center', justifyContent:'center', color:'#fff', fontWeight:700, fontSize:'0.9rem', flexShrink:0 }}>
+                                {username[0].toUpperCase()}
+                            </div>
+                            <span style={{ color:'var(--text)', fontSize:'0.83rem', fontWeight:500, flex:1, textAlign:'left' }}>{username}</span>
+                            <Icon name="log-out" size={14} style={{ color:'rgba(239,68,68,0.6)' }}/>
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            {/* ── MAIN AREA ── */}
+            <main style={{ flex:1, display:'flex', flexDirection:'column', position:'relative', zIndex:1, minWidth:0 }}>
+
+                {/* Top bar */}
+                <header style={{ height:60, display:'flex', alignItems:'center', justifyContent:'space-between', padding:'0 1.5rem', borderBottom:'1px solid var(--border)', background:'rgba(8,12,24,0.7)', backdropFilter:'blur(16px)', flexShrink:0 }}>
+                    <div style={{ display:'flex', alignItems:'center', gap:'0.75rem' }}>
+                        <button id="toggle-sidebar-btn" onClick={() => setSideOpen(p => !p)}
+                            style={{ width:36, height:36, borderRadius:10, background:'rgba(79,110,247,0.08)', border:'1px solid var(--border)', display:'flex', alignItems:'center', justifyContent:'center', cursor:'pointer', color:'var(--text-muted)' }}>
+                            <Icon name={sideOpen ? 'panel-left-close' : 'panel-left-open'} size={16}/>
+                        </button>
+                        <span style={{ fontWeight:600, fontSize:'0.9rem', color:'var(--text-muted)' }}>IT Support Assistant</span>
+                    </div>
+                    <div className="badge-info" style={{ padding:'0.3rem 0.8rem', borderRadius:20, fontSize:'0.72rem', fontWeight:600, display:'flex', alignItems:'center', gap:'0.4rem' }}>
+                        <span style={{ width:6, height:6, borderRadius:'50%', background:'#4ade80', display:'inline-block' }}/>
+                        Online
+                    </div>
+                </header>
+
+                {/* Messages area */}
+                <div ref={scrollRef} style={{ flex:1, overflowY:'auto', padding:'1.5rem' }}>
+
+                    {messages.length === 0 ? (
+                        <div className="fade-up" style={{ height:'100%', display:'flex', flexDirection:'column', alignItems:'center', justifyContent:'center', textAlign:'center', padding:'2rem' }}>
+                            <div className="breathe" style={{ width:72, height:72, borderRadius:20, background:'linear-gradient(135deg,rgba(79,110,247,0.2),rgba(245,197,66,0.15))', border:'1px solid rgba(79,110,247,0.25)', display:'flex', alignItems:'center', justifyContent:'center', marginBottom:'1.5rem' }}>
+                                <Icon name="bot" size={34} style={{ color:'var(--primary)' }}/>
+                            </div>
+                            <h2 style={{ fontSize:'1.6rem', fontWeight:700, letterSpacing:'-0.5px', marginBottom:'0.5rem' }}>How can I help you today?</h2>
+                            <p style={{ color:'var(--text-muted)', fontSize:'0.9rem', marginBottom:'2.5rem' }}>Ask me anything about IT policies, tools, or troubleshooting.</p>
+
+                            <div style={{ display:'grid', gridTemplateColumns:'repeat(2, 1fr)', gap:'0.85rem', maxWidth:560, width:'100%' }}>
+                                {quickPrompts.map((p, i) => (
+                                    <button key={i} id={`quick-prompt-${i}`} onClick={() => { setInput(p.text); setTimeout(() => inputRef.current?.focus(), 50); }}
+                                        className="glass"
+                                        style={{ padding:'1rem 1.1rem', borderRadius:14, textAlign:'left', cursor:'pointer', background:'rgba(14,21,39,0.7)', transition:'transform 0.2s, box-shadow 0.2s' }}
+                                        onMouseEnter={e => { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 8px 24px rgba(79,110,247,0.2)'; }}
+                                        onMouseLeave={e => { e.currentTarget.style.transform='translateY(0)'; e.currentTarget.style.boxShadow='none'; }}>
+                                        <div style={{ display:'flex', alignItems:'center', gap:'0.5rem', marginBottom:'0.4rem' }}>
+                                            <Icon name={p.icon} size={15} style={{ color:'var(--primary)' }}/>
+                                            <span style={{ fontWeight:600, fontSize:'0.82rem' }}>{p.label}</span>
+                                        </div>
+                                        <p style={{ fontSize:'0.76rem', color:'var(--text-muted)', lineHeight:1.5 }}>{p.text}</p>
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    ) : (
+                        <div style={{ maxWidth:800, margin:'0 auto', display:'flex', flexDirection:'column', gap:'0.25rem' }}>
+                            {messages.map((m, idx) => (
+                                <div key={idx} className="fade-up" style={{ display:'flex', justifyContent: m.sender === 'user' ? 'flex-end' : 'flex-start', padding:'0.4rem 0' }}>
+                                    <div style={{ display:'flex', gap:'0.75rem', maxWidth:'82%', alignItems:'flex-start' }}>
+
+                                        {m.sender === 'bot' && (
+                                            <div style={{ width:34, height:34, borderRadius:10, background:'linear-gradient(135deg,#4f6ef7,#7da3ff)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:2, boxShadow:'0 4px 14px rgba(79,110,247,0.4)' }}>
+                                                <Icon name="bot" size={16} style={{ color:'#fff' }}/>
+                                            </div>
+                                        )}
+
+                                        <div className={m.sender === 'user' ? 'msg-user' : 'msg-bot'}
+                                            style={{ padding:'0.9rem 1.2rem', borderRadius: m.sender === 'user' ? '16px 4px 16px 16px' : '4px 16px 16px 16px', fontSize:'0.9rem', lineHeight:1.7 }}>
+                                            {m.sender === 'user' ? (
+                                                <p style={{ color:'var(--text)' }}>{m.text}</p>
+                                            ) : (
+                                                <div>
+                                                    <div className="md" dangerouslySetInnerHTML={{ __html: marked.parse(m.text) }}/>
+
+                                                    {/* ── Confidence + response time ── */}
+                                                    {(m.confidence != null || m.responseTimeMs != null) && (
+                                                        <div style={{ marginTop:'0.75rem', paddingTop:'0.6rem', borderTop:'1px solid rgba(79,110,247,0.15)', display:'flex', alignItems:'center', flexWrap:'wrap', gap:'0.75rem', fontSize:'0.73rem', color:'var(--text-muted)' }}>
+                                                            {m.confidence != null && (
+                                                                <span style={{ display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                                                                    <Icon name="bar-chart-2" size={12} style={{ color:'var(--primary)' }}/>
+                                                                    Confidence: <span style={{ color:'var(--primary)', fontWeight:600 }}>{m.confidence}%</span>
+                                                                </span>
+                                                            )}
+                                                            {m.responseTimeMs != null && (
+                                                                <span style={{ display:'flex', alignItems:'center', gap:'0.35rem' }}>
+                                                                    <Icon name="clock" size={11}/>
+                                                                    {m.responseTimeMs}ms
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                    )}
+
+                                                    {/* ── 👍 / 👎 Feedback ── */}
+                                                    {!m.isError && (
+                                                        <div style={{ marginTop:'0.6rem' }}>
+                                                            <FeedbackButtons messageId={m.id} api={api}/>
+                                                        </div>
+                                                    )}
+
+                                                    {m.isError && (
+                                                        <div style={{ display:'flex', alignItems:'center', gap:'0.4rem', color:'#f87171', fontSize:'0.8rem', marginTop:'0.5rem' }}>
+                                                            <Icon name="alert-triangle" size={14}/> Request failed
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {m.sender === 'user' && (
+                                            <div style={{ width:34, height:34, borderRadius:10, background:'rgba(79,110,247,0.12)', border:'1px solid var(--border)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:2, fontWeight:700, fontSize:'0.9rem', color:'#7da3ff' }}>
+                                                {username[0].toUpperCase()}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            ))}
+
+                            {/* ── Thinking indicator (finite — cleared by finally block) ── */}
+                            {loading && (
+                                <div className="fade-up" style={{ display:'flex', justifyContent:'flex-start', padding:'0.4rem 0' }}>
+                                    <div style={{ display:'flex', gap:'0.75rem', alignItems:'flex-start' }}>
+                                        <div style={{ width:34, height:34, borderRadius:10, background:'linear-gradient(135deg,#4f6ef7,#7da3ff)', display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:2 }}>
+                                            <Icon name="bot" size={16} style={{ color:'#fff' }}/>
+                                        </div>
+                                        <div className="msg-bot" style={{ padding:'1rem 1.3rem', borderRadius:'4px 16px 16px 16px', display:'flex', gap:'5px', alignItems:'center' }}>
+                                            <div className="dot"/><div className="dot"/><div className="dot"/>
+                                            <span style={{ fontSize:'0.8rem', color:'var(--text-muted)', marginLeft:'0.5rem' }}>Thinking…</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </div>
+
+                {/* ── Input bar ── */}
+                <div style={{ padding:'1rem 1.5rem', borderTop:'1px solid var(--border)', background:'rgba(8,12,24,0.85)', backdropFilter:'blur(16px)' }}>
+                    <form onSubmit={handleSend} style={{ maxWidth:800, margin:'0 auto', display:'flex', gap:'0.75rem', alignItems:'center' }}>
+                        <input
+                            ref={inputRef}
+                            id="chat-input"
+                            type="text"
+                            value={input}
+                            onChange={e => setInput(e.target.value)}
+                            placeholder="Ask anything about IT support…"
+                            disabled={loading}
+                            className="glass-input"
+                            style={{ flex:1, padding:'0.85rem 1.2rem', borderRadius:14, fontSize:'0.91rem' }}
+                        />
+                        <button id="chat-send-btn" type="submit" disabled={!input.trim() || loading} className="btn-primary"
+                            style={{ padding:'0.85rem 1.25rem', borderRadius:14, display:'flex', alignItems:'center', gap:'0.45rem', fontSize:'0.88rem', flexShrink:0 }}>
+                            {loading
+                                ? <span className="spin" style={{ display:'inline-block', border:'2px solid rgba(255,255,255,0.3)', borderTop:'2px solid #fff', borderRadius:'50%', width:16, height:16 }}/>
+                                : <><Icon name="send" size={15}/> Send</>
+                            }
+                        </button>
+                    </form>
+                    <p style={{ textAlign:'center', fontSize:'0.7rem', color:'rgba(107,125,179,0.5)', marginTop:'0.6rem' }}>Responses sourced from uploaded company documents — verify critical information.</p>
+                </div>
+            </main>
+        </div>
+    );
+};
+
+/* ── APP ROOT ──────────────────────────────────────────────────── */
+const App = () => {
+    const [user, setUser]   = useState(null);
+    const [ready, setReady] = useState(false);
+
+    useEffect(() => {
+        const u = localStorage.getItem('it_bot_user');
+        const t = localStorage.getItem('it_bot_token');
+        if (u && t) setUser(u);
+        setReady(true);
+    }, []);
+
+    if (!ready) return null;
+
+    return user
+        ? <ChatApp username={user} onLogout={() => { localStorage.clear(); setUser(null); }} />
+        : <Login onLogin={setUser} />;
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

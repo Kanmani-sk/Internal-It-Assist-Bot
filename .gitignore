@@ -1,0 +1,19 @@
+# Environmental Secrets
+.env
+
+# Local Databases
+*.db
+
+# Vector Store Indices (FAISS)
+backend/data/*.index
+backend/data/*.pkl
+
+# Python Cache
+__pycache__/
+*.pyc
+
+# Logs & Temporary Files
+*.log
+backend/data/*.csv
+cleanup_privacy.py
+/tmp/
